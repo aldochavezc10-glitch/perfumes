@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Buscador de Perfumes</title>
+
+<style>
+body{
+    background:#121212;
+    color:white;
+    font-family:Arial, sans-serif;
+    text-align:center;
+    padding-top:50px;
+}
+
+h1{cursor:pointer;color:#f0f0f0;}
+
+#search{
+    width:80%;
+    max-width:600px;
+    padding:15px;
+    margin:20px 0;
+    font-size:18px;
+    border:2px solid #555;
+    border-radius:4px;
+}
+
+#resultados{
+    width:80%;
+    max-width:600px;
+    margin:0 auto;
+}
+
+.result-button{
+    width:100%;
+    background:white;
+    color:black;
+    padding:15px;
+    margin-bottom:7px;
+    border-radius:4px;
+    cursor:pointer;
+    text-align:left;
+}
+
+#detalle img{
+    width:230px;
+    margin-top:15px;
+    border-radius:10px;
+}
+
+#volver{
+    margin-top:25px;
+    padding:10px 25px;
+    background:#4aa3ff;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+#detalle{display:none;margin-top:30px;}
+
+#sugerenciaBtn{
+    position:fixed;
+    top:20px;
+    right:20px;
+    background:#4aa3ff;
+    color:white;
+    padding:10px 18px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+#formSugerencia{display:none;margin-top:20px;}
+
+#adminBtn{
+    display:none;
+    background:#ff9800;
+    color:black;
+    margin-top:20px;
+}
+
+#listaComentarios{
+    display:none;
+    background:#1e1e1e;
+    padding:15px;
+    border-radius:6px;
+    max-width:600px;
+    margin:15px auto;
+}
+</style>
+</head>
+
+<body>
+
+<h1 ondblclick="toggleAdmin()">Buscador de Perfumes</h1>
+
+<input id="search" placeholder="Escribe una marca o perfume..." onkeyup="buscar()">
+
+<div id="resultados"></div>
+<div id="detalle"></div>
+
+<button id="sugerenciaBtn" onclick="abrirSugerencia()">¿Qué perfume falta?</button>
+
+<div id="formSugerencia">
+    <input id="sugerenciaInput" placeholder="Ej: Dior Sauvage Elixir">
+    <br><br>
+    <button onclick="guardarSugerencia()">Enviar</button>
+</div>
+
+<button id="adminBtn" onclick="verSugerencias()">Ver sugerencias</button>
+<div id="listaComentarios"></div>
+
+<script>
+let perfumes = [
+{
+nombre:"Valentino Uomo Born in Roma",
+img:"valentino_borninroma.jpg",
+descripcion:"Moderno, juvenil y aromático. Perfecto para uso diario.",
+notas:["violeta","salvia","vetiver","maderas"],
+estacion:["Primavera","Verano"],
+ocasion:["Uso diario","Casual"]
+},
+{
+nombre:"Valentino Donna Born in Roma",
+img:"valentino_donnaborinroma.jpg",
+descripcion:"Dulce y floral, ideal para salidas o citas.",
+notas:["grosellas negras","jazmín","vainilla Bourbon"],
+estacion:["Primavera","Verano"],
+ocasion:["Citas","Salidas"]
+},
+{
+nombre:"Valentino Uomo Born in Roma Green Stravaganza",
+img:"valentino_uomo_borninroma_green_stravaganza.jpg",
+descripcion:"Fresca, verde y moderna. Ideal para días calurosos.",
+notas:["bergamota","café","vetiver"],
+estacion:["Primavera","Verano","Otoño"],
+ocasion:["Uso diario","Casual","Tardes/noches"]
+},
+{
+nombre:"Stronger With You Absolutely",
+img:"stronger_with_you_absolutely.jpg",
+descripcion:"Aromático dulce, cálido y seductor.",
+notas:["ron","lavanda","vainilla","castaña","amber"],
+estacion:["Otoño","Invierno"],
+ocasion:["Citas","Noches","Eventos especiales"]
+},
+{
+nombre:"Jean Paul Gaultier Le Beau",
+img:"jean_paul_gaultier_le_beau.jpg",
+descripcion:"Dulce y fresco, ideal para clima cálido.",
+notas:["bergamota","coco","haba tonka"],
+estacion:["Primavera","Verano"],
+ocasion:["Citas","Salidas","Uso diario"]
+},
+{
+nombre:"1 Million Lucky",
+img:"1_million_lucky.jpg",
+descripcion:"Dulce, frutal y juvenil.",
+notas:["avellana","ciruela","miel","vainilla","cedro"],
+estacion:["Otoño","Invierno","Primavera"],
+ocasion:["Citas","Fiestas","Noches"]
+},
+{
+nombre:"Erba Pura",
+img:"erba_pura.jpg",
+descripcion:"Frutal dulce, muy llamativo y potente.",
+notas:["naranja","bergamota","limón","frutas","almizcle","vainilla","ámbar"],
+estacion:["Primavera","Verano","Otoño"],
+ocasion:["Citas","Salidas","Eventos"]
+},
+{
+nombre:"Acqua Di Gio",
+img:"acqua_di_gio.jpg",
+descripcion:"Fresco, limpio y acuático.",
+notas:["bergamota","limón","jazmín","notas marinas","cedro","almizcle"],
+estacion:["Primavera","Verano"],
+ocasion:["Uso diario","Trabajo","Citas"]
+},
+{
+nombre:"Khamrah",
+img:"khamrah.jpg",
+descripcion:"Dulce, especiado y gourmand.",
+notas:["canela","nuez moscada","vainilla","haba tonka","benjuí"],
+estacion:["Otoño","Invierno"],
+ocasion:["Noches","Fiestas","Eventos especiales"]
+}
+];
+
+function buscar(){
+    let texto=search.value.toLowerCase();
+    resultados.innerHTML="";
+    detalle.style.display="none";
+    perfumes.forEach((p,i)=>{
+        if(p.nombre.toLowerCase().includes(texto)){
+            let d=document.createElement("div");
+            d.className="result-button";
+            d.textContent=p.nombre;
+            d.onclick=()=>mostrarDetalle(i);
+            resultados.appendChild(d);
+        }
+    });
+}
+
+function mostrarDetalle(i){
+    let p=perfumes[i];
+    resultados.innerHTML="";
+    search.value="";
+    detalle.innerHTML=`
+        <h2>${p.nombre}</h2>
+        <img src="${p.img}">
+        <p>${p.descripcion}</p>
+        <h3>Notas</h3><ul>${p.notas.map(n=>`<li>${n}</li>`).join("")}</ul>
+        <h3>Estación</h3><p>${p.estacion.join(" - ")}</p>
+        <h3>Ocasión</h3><p>${p.ocasion.join(" - ")}</p>
+        <button id="volver" onclick="detalle.style.display='none'">Volver</button>
+    `;
+    detalle.style.display="block";
+}
+
+function abrirSugerencia(){
+    formSugerencia.style.display =
+    formSugerencia.style.display==="block"?"none":"block";
+}
+
+function guardarSugerencia(){
+    let txt=sugerenciaInput.value.trim();
+    if(!txt)return;
+    let arr=JSON.parse(localStorage.getItem("sugerencias")||"[]");
+    arr.push(txt);
+    localStorage.setItem("sugerencias",JSON.stringify(arr));
+    sugerenciaInput.value="";
+    alert("Gracias por tu sugerencia 🙌");
+}
+
+function toggleAdmin(){
+    if(adminBtn.style.display==="inline-block"){
+        adminBtn.style.display="none";
+        listaComentarios.style.display="none";
+    }else{
+        adminBtn.style.display="inline-block";
+    }
+}
+
+function verSugerencias(){
+    let arr=JSON.parse(localStorage.getItem("sugerencias")||"[]");
+    listaComentarios.innerHTML="<h3>Sugerencias</h3>"+(arr.length?
+        "<ul>"+arr.map(s=>`<li>${s}</li>`).join("")+"</ul>"
+        :"<p>No hay sugerencias</p>");
+    listaComentarios.style.display="block";
+}
+</script>
+
+</body>
+</html>
